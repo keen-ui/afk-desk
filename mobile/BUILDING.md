@@ -45,19 +45,32 @@ Before distributing, test an old-version install containing disposable accounts,
 
 ## iPhone and iPad
 
-Apple builds require macOS, Xcode, CocoaPods, and an Apple development team:
+The iOS app uses the same React Native interface and embedded Minecraft engine as Android. It targets iOS 16.7 or newer. Building requires macOS, Xcode with the iOS SDK, Node.js 22 or newer, and CocoaPods. Running on a physical device also requires an Apple development team for signing.
+
+From the repository root, install JavaScript dependencies and apply the engine patches before pruning development dependencies:
 
 ```bash
+cd mobile
 npm ci
 cd nodejs-assets/nodejs-project
 npm ci
 npm prune --omit=dev --ignore-scripts
-cd ../..
-cd ios && pod install
+cd ../../ios
+pod install
 ```
 
-Open `ios/AFKDeskMobile.xcworkspace`, select your development team, and run on your device. Apple requires signing even for personal installations. iOS may suspend Minecraft sockets after the app is backgrounded, so reliable continuous background operation is Android-only.
+If npm 11 blocks the `nodejs-mobile-react-native` install script during the first `npm ci`, return to `mobile/` and approve and run it before installing pods:
 
-Install engine development dependencies before pruning: `patch-package` is needed
-by the install hook to apply the compatibility patches. These instructions have
-not been verified on macOS during the September light audit.
+```bash
+cd ..
+npm install-scripts approve nodejs-mobile-react-native
+npm rebuild nodejs-mobile-react-native
+cd ios
+pod install
+```
+
+Open `mobile/ios/AFKDeskMobile.xcworkspace` in Xcode. Select the `AFKDeskMobile` scheme, choose an iPhone or iPad simulator or connected device, and press **Run**. For a physical device, open the app target's **Signing & Capabilities** settings, select your Apple development team, and adjust the bundle identifier if your team requires a unique identifier. Apple requires signing for personal device installations too.
+
+To create a distributable build, select **Product > Archive** in Xcode and follow the Organizer prompts to export for your intended distribution method. TestFlight and App Store distribution require the corresponding Apple Developer account and provisioning setup.
+
+iOS may suspend the app's Minecraft sockets after it goes into the background. Keep AFK Desk open for active sessions; reliable continuous background operation is Android-only. These iOS build steps have not been verified in this environment.

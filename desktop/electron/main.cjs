@@ -272,10 +272,13 @@ app.on('window-all-closed', () => {
   // In background mode the window is destroyed (freeing its renderer and GPU memory)
   // while bots keep running here; the tray reopens it or quits.
   if (keepRunningInBackground()) return
-  if (process.platform !== 'darwin') app.quit()
+  app.quit()
 })
 
 app.on('second-instance', () => showMainWindow())
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) showMainWindow()
+})
 
 function keepRunningInBackground() {
   if (smokeTest || quitting || !core) return false
